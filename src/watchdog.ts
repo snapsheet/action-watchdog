@@ -8,6 +8,10 @@ interface WatchdogInputs {
   timeoutMinutes: number;
 }
 
+/**
+ * Reads and parses action inputs from the workflow environment.
+ * @returns {WatchdogInputs} The parsed inputs.
+ */
 function getInputs(): WatchdogInputs {
   return {
     githubToken: core.getInput("github_token", { required: true }),
@@ -19,6 +23,14 @@ function getInputs(): WatchdogInputs {
   };
 }
 
+/**
+ * Finds the reviewer who approved the workflow run for a specific environment.
+ * @param {Octokit} octokit - The authenticated Octokit instance.
+ * @param {string} repo - The repository name.
+ * @param {string} owner - The repository owner.
+ * @param {number} runId - The workflow run ID.
+ * @returns {Promise<{ login: string; url: string }>} The approver's login and URL, or empty strings if not found.
+ */
 async function findReviewer(
   octokit: Octokit,
   repo: string,
@@ -63,6 +75,15 @@ async function findReviewer(
   return { login: "", url: "" };
 }
 
+/**
+ * Adds a summary to the workflow run based on the approval status.
+ * @param {"approved" | "timeout" | "error"} status - The result status.
+ * @param {string} jobName - The job name being monitored.
+ * @param {number} timeoutMinutes - The timeout in minutes.
+ * @param {string} [errorMsg] - Optional error message.
+ * @param {{ login: string; url: string }} [approver] - Optional approver info.
+ * @returns {Promise<void>}
+ */
 async function addSummary(
   status: "approved" | "timeout" | "error",
   jobName: string,
@@ -90,6 +111,11 @@ async function addSummary(
     .write();
 }
 
+/**
+ * Main function to run the watchdog logic.
+ * Monitors the specified job for approval and cancels the workflow if not approved in time.
+ * @returns {Promise<void>}
+ */
 export async function runWatchdog(): Promise<void> {
   try {
     const inputs = getInputs();
