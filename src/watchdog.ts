@@ -8,7 +8,7 @@ interface WatchdogInputs {
   timeoutMinutes: number;
 }
 
-async function getInputs(): Promise<WatchdogInputs> {
+function getInputs(): WatchdogInputs {
   return {
     githubToken: core.getInput("github_token", { required: true }),
     jobName: core.getInput("job_name", { required: true }),
@@ -92,7 +92,7 @@ async function addSummary(
 
 export async function runWatchdog(): Promise<void> {
   try {
-    const inputs = await getInputs();
+    const inputs = getInputs();
     const octokit = new Octokit({ auth: inputs.githubToken });
 
     const { owner, repo } = github.context.repo;
