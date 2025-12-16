@@ -1,0 +1,21 @@
+name: "Action Watchdog"
+description: "Cancels workflow if an environment-approved job is not approved within 15 minutes."
+
+inputs:
+  job_name:
+    required: true
+    description: "The job name that requires approval (the plan or apply job)."
+  timeout_minutes:
+    required: false
+    default: "15"
+    description: "How long to wait for approval before cancelling."
+  github_token:
+    required: true
+    description: "GitHub token for API access."
+
+runs:
+  using: node20
+  main: dist/index.js
+
+
+
