@@ -26609,7 +26609,7 @@ var watchdog_exports = {};
 __export(watchdog_exports, {
   runWatchdog: () => runWatchdog
 });
-async function getInputs() {
+function getInputs() {
   return {
     githubToken: core.getInput("github_token", { required: true }),
     jobName: core.getInput("job_name", { required: true }),
@@ -26683,7 +26683,7 @@ ${errorMsg}
 }
 async function runWatchdog() {
   try {
-    const inputs = await getInputs();
+    const inputs = getInputs();
     const octokit = new import_rest.Octokit({ auth: inputs.githubToken });
     const { owner, repo } = github.context.repo;
     const runId = github.context.runId;
