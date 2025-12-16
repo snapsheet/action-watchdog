@@ -1,0 +1,107 @@
+# Action Watchdog
+
+[![Test](https://github.com/your-org/action-watchdog/actions/workflows/npm_test_workflow.yml/badge.svg)](.github/workflows/npm_test_workflow.yml)
+
+[![Build](https://github.com/your-org/action-watchdog/actions/workflows/build_dist.yml/badge.svg)](.github/workflows/build_dist.yml)
+
+**Action Watchdog** is a GitHub Action that cancels a workflow if a job requiring environment approval is not approved within a configurable timeout.
+
+## Features
+
+- Monitors a specific job for environment approval.
+- Cancels the workflow if approval is not given within the timeout.
+- Posts a summary of the result to the workflow run.
+- Supports custom job names and timeout durations.
+
+## Usage
+
+Add the following step to your workflow after the job that requires approval:
+
+```yaml
+- name: Action Watchdog
+  uses: your-org/action-watchdog@v1
+  with:
+    job_name: "your-job-name"
+    github_token: ${{ secrets.GITHUB_TOKEN }}
+    timeout_minutes: 15 # Optional, default is 15
+```
+
+### Inputs
+
+| Name              | Required | Default | Description                                                          |
+| ----------------- | -------- | ------- | -------------------------------------------------------------------- |
+| `job_name`        | Yes      |         | The name of the job that requires approval (e.g., "plan" or "apply") |
+| `timeout_minutes` | No       | 15      | How long (in minutes) to wait for approval before cancelling         |
+| `github_token`    | Yes      |         | GitHub token for API access (use `${{ secrets.GITHUB_TOKEN }}`)      |
+
+## Example Workflow
+
+```yaml
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    environment:
+      name: cdktf-apply
+    steps:
+      - run: echo "Planning..."
+
+  watchdog:
+    runs-on: ubuntu-latest
+    needs: plan
+    steps:
+      - uses: your-org/action-watchdog@v1
+        with:
+          job_name: "plan"
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          timeout_minutes: 15
+```
+
+## Development
+
+### Build
+
+```sh
+npm install
+npm run build
+```
+
+### Test
+
+```sh
+npm test
+```
+
+## Project Structure
+
+```
+.gitignore
+.nvmrc
+action.yml
+jest.config.js
+LICENSE
+package.json
+README
+tsconfig.json
+.github/
+  dependabot.yml
+  workflows/
+    build_dist.yml
+    npm_test_workflow.yml
+    PULL_REQUEST_TEMPLATE.md
+src/
+  index.ts
+  watchdog.ts
+test/
+  index.test.ts
+  watchdog.test.ts
+```
+
+## License
+
+MIT © 2025
